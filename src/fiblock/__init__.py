@@ -14,7 +14,7 @@ seed and one clock; the **logger** collects the records they produce.
 Packages: ``core`` (mechanism and base classes), ``types``, ``events``,
 ``effects``, ``distributions``, ``campaign``, ``logger``.
 """
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 from .core import (  # noqa: E402
     MISSING, ACTIVATION, DEACTIVATION, FaultEffect, FaultEvent, FaultInjector, FaultType,

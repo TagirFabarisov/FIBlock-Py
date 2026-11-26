@@ -207,7 +207,10 @@ that only ever activates through its trigger or by hand. The campaign hands
 every activation record to every trigger input; chains resolve within the
 same step, in any order of declaration, and the log records the source of
 every triggered activation. `campaign.activate(name)` drives the trigger
-input from the host.
+input from the host. Resolving a chain asks only the trigger inputs: the
+fault event of an injector is asked once per step, whatever the other
+injectors do in that step, so a stochastic event keeps its activation
+probability in any campaign.
 
 ## Campaigns, seeds and replay
 
@@ -235,7 +238,10 @@ A campaign exports itself as plain data with `campaign.spec()` or
 `campaign.to_json()` and is rebuilt with `Campaign.from_spec` or
 `Campaign.from_json`; with the same seed the rebuilt campaign replays the
 original exactly. Callables (a `FromCallable` distribution, a callable rate)
-are recorded by their `repr` and must be supplied again in code.
+are recorded by their `repr` and must be supplied again in code. The
+specification also records the version of the library it was made with
+(`"fiblock"`); an exact replay needs a version with the same stepping (see
+[Changes](#changes)).
 
 ## Faults, data errors and the log
 
@@ -301,6 +307,47 @@ calls, not a framework the host has to fit into.
 - `examples/03_custom_fault_type.py` — a user-defined fault type
 - `examples/04_chained_faults.py` — a four-injector chain through trigger inputs, with the log
 - `examples/05_programmatic_and_replay.py` — an external search setting the fault value, export and exact replay
+
+## Changes
+
+### 0.3.0
+
+Corrected: a fault event is now asked exactly once per injector per step.
+
+*What was wrong (0.2.0).* After stepping all injectors, the campaign delivers
+the records of the step to the trigger inputs so that chained faults resolve
+within the step. In doing so it asked every dormant injector again, and that
+question went to the fault event as well as to the trigger input. An event
+that draws a random number per step (`FailureProbability`, `FailureRate`)
+therefore drew a second number in every step in which any injector of the
+campaign produced a record: another injector activating or expiring, a manual
+`campaign.activate` / `deactivate`, or the injector's own effect expiring. Its
+probability of activating in such a step was about twice the specified one,
+so its activation statistics depended on how active the rest of the campaign
+was.
+
+*What is corrected.* Chained faults are resolved through the trigger inputs
+only (`FaultInjector.poll_trigger`); the fault events are asked in
+`FaultInjector.step` and nowhere else. Chaining itself is unchanged: a trigger
+without delay still activates its injector in the step of its source, through
+chains of any length.
+
+*Implication for reproducibility.* For a given seed, 0.3.0 gives a different
+random realisation from 0.2.0 for a campaign in which an injector with a
+`FailureProbability` or `FailureRate` event was dormant in a step in which a
+record was produced. This covers campaigns with several injectors, and also a
+single injector whose event repeats after its effect has expired (from the
+first expiry onwards; in 0.2.0 it drew twice in the step of the expiry).
+Results of such campaigns obtained with 0.2.0 cannot be reproduced exactly
+with 0.3.0, and the other way round, and their 0.2.0 activation frequencies
+were higher than specified. Unaffected, with identical realisations in both
+versions: deterministic events; events that draw their activation time in
+advance (`MeanTimeToFailure`, `FailureTimeDistribution`), in any campaign; a
+per-step event up to its first activation when no other injector produces a
+record before it; a per-step event with `repeat=False`, or with an effect that
+never expires, in a campaign without other records. A campaign specification
+(`campaign.spec()`, `campaign.to_json()`) records the library version it was
+made with under `"fiblock"`, so stored campaigns can be told apart.
 
 ## Citation
 

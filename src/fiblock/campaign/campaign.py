@@ -120,7 +120,7 @@ class Campaign:
 
     # -------------------------------------------------------------- driving
     def advance(self, t: float, host=None) -> "Campaign":
-        """Move the clock to ``t`` on every injector, then resolve chained triggers."""
+        """Move the clock to ``t`` on every injector (each fault event is asked once), then resolve chained triggers."""
         t = float(t)
         if self._started and t < self.t:
             raise ValueError(f"time must not go backwards (was {self.t}, got {t})")
@@ -133,7 +133,13 @@ class Campaign:
         return self
 
     def _dispatch(self, records: Iterable[InjectionRecord], host=None) -> None:
-        """Deliver records to every trigger input, then poll until no chained activation is due."""
+        """Deliver records to every trigger input, then ask the trigger inputs until no chained activation is due.
+
+        Only the trigger inputs are asked here. The fault events were already
+        asked once in this step by ``FaultInjector.step``; asking them again
+        would give an event that draws a random number per step a second draw
+        whenever any injector of the campaign produced a record.
+        """
         pending = list(records)
         guard = 0
         while pending and guard <= 2 * len(self.injectors) + 2:
@@ -143,7 +149,7 @@ class Campaign:
                     inj.notify(rec, host)
             pending = []
             for inj in self.injectors:
-                rec = inj.poll(host)
+                rec = inj.poll_trigger(host)
                 if rec is not None:
                     pending.append(rec)
 

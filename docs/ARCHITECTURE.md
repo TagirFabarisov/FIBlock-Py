@@ -103,9 +103,9 @@ point, and nothing about failures; both belong to the host system.
 ## Life of one injector
 
 1. `reset` — the fault type clears its state, the fault event draws whatever it needs (e.g. a failure time), the trigger input is cleared.
-2. `step(t)` — if the error flag is up and the fault effect says *expired*, the flag goes down (a `deactivation` record). Then, if dormant and eligible, the trigger input is polled first (it overrules the event), then the fault event; if either says *now*, the flag goes up, the effect draws its duration, the fault type's `on_activate` runs (an `activation` record).
+2. `step(t)` — if the error flag is up and the fault effect says *expired*, the flag goes down (a `deactivation` record). Then, if dormant and eligible, the trigger input is asked first (it overrules the event), then the fault event, once; if either says *now*, the flag goes up, the effect draws its duration, the fault type's `on_activate` runs (an `activation` record).
 3. `inject(value)` — the fault type observes the value; if the flag is up, `apply` runs and the resulting value (or `MISSING`) is returned. The campaign compares the value before and after the point and reports a data error if they differ.
-4. The campaign hands every record to every injector's trigger input; a trigger that recognises its source schedules an activation, and the campaign polls again until nothing new fires, so chains resolve within the step. `campaign.activate(name)` is the same input driven by the host.
+4. The campaign hands every record to every injector's trigger input; a trigger that recognises its source schedules an activation, and the campaign asks the trigger inputs again (`poll_trigger`) until nothing new fires, so chains resolve within the step. Only the trigger inputs are asked in this phase: a fault event is asked once per injector per step, in `step(t)`, whatever the other injectors do, so that an event which draws a random number per step (`FailureProbability`, `FailureRate`) has the same activation probability in every campaign. `campaign.activate(name)` is the same input driven by the host; it does not ask the fault events either.
 
 ## Terminology map
 

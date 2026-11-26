@@ -109,7 +109,7 @@ class FaultInjector(Spec):
 
     # --------------------------------------------------------------- stepping
     def step(self, t: float, host=None) -> List[InjectionRecord]:
-        """Move the clock to ``t``: end an expired effect, then poll the event."""
+        """Move the clock to ``t``: end an expired effect, then ask the trigger input and the fault event once."""
         t = float(t)
         if self.rng is None:
             raise ValueError("injector has no random stream: pass seed=... or attach it to a Campaign")
@@ -127,18 +127,34 @@ class FaultInjector(Spec):
         return records
 
     def poll(self, host=None) -> Optional[InjectionRecord]:
-        """Ask the trigger input, then the fault event, whether to activate now (no clock change)."""
-        if not self.eligible():
-            return None
-        ctx = self.context(host)
-        if self.trigger is not None:
-            sampled = self.trigger.poll(ctx)
-            if sampled is not None:
-                return self.activate(sampled=sampled, source=f"trigger:{sampled['trigger_source']}", host=host)
-        sampled = self.event.poll(ctx)
+        """Ask the trigger input, then the fault event, whether to activate now (no clock change).
+
+        ``step`` calls this once per step. Every call asks the fault event, and
+        an event that draws a random number per step (``FailureProbability``,
+        ``FailureRate``) draws one on each call, so it must not be called more
+        than once per step. To look only at the trigger input, as the campaign
+        does when it resolves chained faults, use :meth:`poll_trigger`.
+        """
+        rec = self.poll_trigger(host)
+        if rec is not None or not self.eligible():
+            return rec
+        sampled = self.event.poll(self.context(host))
         if sampled is None:
             return None
         return self.activate(sampled=sampled, source=type(self.event).__name__, host=host)
+
+    def poll_trigger(self, host=None) -> Optional[InjectionRecord]:
+        """Ask only the trigger input whether to activate now; the fault event is not asked.
+
+        This draws no random number, so it may be called any number of times
+        within a step without changing what the fault event does.
+        """
+        if self.trigger is None or not self.eligible():
+            return None
+        sampled = self.trigger.poll(self.context(host))
+        if sampled is None:
+            return None
+        return self.activate(sampled=sampled, source=f"trigger:{sampled['trigger_source']}", host=host)
 
     def activate(self, sampled: Optional[dict] = None, source: str = "manual", host=None) -> InjectionRecord:
         """Raise the error flag now (an activation record is produced)."""
