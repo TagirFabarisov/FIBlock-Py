@@ -1,4 +1,4 @@
-# Tests of FIBlock on Linux, Windows and macOS, for every supported Python version.
+# Tests of FIBlock on Linux and Windows for every supported Python version, and on macOS for the oldest and the newest.
 #
 # The library is built once (a wheel and a source distribution). Every other job installs
 # what was built into a fresh environment and checks it from a directory outside the source
@@ -53,13 +53,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
         include:
           - os: windows-latest
             python: "3.9"
+          # macOS: the oldest and the newest Python only. GitHub's macOS machines are few, and jobs that wait too
+          # long for one are reported as failed; every version was run on macOS by hand (docs/TESTING.md).
           - os: macos-latest
             python: "3.9"
+          - os: macos-latest
+            python: "3.14"
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

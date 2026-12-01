@@ -92,8 +92,7 @@ unchanged.
   and that compare a seeded campaign across separate processes.
 * `scripts/verify_installation.py`, which checks the library as installed
   into a fresh environment, and `.github/workflows/tests.yml`, which describes
-  the same check for Linux, Windows and macOS (written, not yet executed; see
-  `docs/TESTING.md`).
+  the same check on Linux, Windows and macOS (results in `docs/TESTING.md`).
 
 ### Changed
 

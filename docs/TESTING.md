@@ -99,33 +99,24 @@ pip chose for that Python, except in the last two lines. The digest of the
 seeded campaign was `95c91baaaf00820f` in every line, so the same seed gave
 the same realisation with all these Python and NumPy versions.
 
-**Not yet run: Linux and Windows.** Nothing in the library is specific to an
-operating system (pure Python, NumPy as the only dependency), and the tests
-and examples avoid what is known to differ (they use no shell commands, no
-fixed path separators, read and write text as UTF-8, and print only ASCII),
-but this is an expectation, not an observation.
+**Linux and Windows** were run on GitHub's machines on 1 December 2026 for
+the commit of version 0.3.1 (next section): the same check passed with Python
+3.10 to 3.14 on Linux, with Python 3.9 to 3.14 on Windows, and with the
+oldest supported NumPy on Linux. The check fails if the activations of the
+seeded campaign differ from the stored ones, so the same seed gave the same
+activations on the three operating systems.
 
 ## Automated testing on other platforms
 
-`.github/workflows/tests.yml` describes the same check for GitHub's machines:
-on every push and pull request it builds the wheel and the source
-distribution once, and then runs `scripts/verify_installation.py` for both on
-Linux, Windows and macOS with Python 3.10 to 3.14, and with Python 3.9 on
-Windows and macOS (Python 3.9 is no longer offered for GitHub's current Linux
-machines), plus one job with the oldest supported NumPy.
+`.github/workflows/tests.yml` runs the same check on GitHub's machines: on
+every push and pull request it builds the wheel and the source distribution
+once, and then runs `scripts/verify_installation.py` for both on Linux with
+Python 3.10 to 3.14 (Python 3.9 is no longer offered for GitHub's current
+Linux machines), on Windows with Python 3.9 to 3.14, on macOS with Python 3.9
+and 3.14, plus one job with the oldest supported NumPy. The result of each
+job is on the "Actions" page of the repository.
 
-**This workflow has been written but never executed**, because executing it
-requires the file to be pushed to GitHub. What remains to be done:
-
-1. push the commit that contains `.github/workflows/tests.yml` (GitHub
-   Actions must be enabled for the repository; for a public repository the
-   use is free of charge);
-2. open the "Actions" tab of the repository and read the result of each job;
-   each job ends with the summary shown at the top of this document;
-3. compare the digest of the seeded campaign in the Linux and Windows jobs
-   with `95c91baaaf00820f`. If it is the same, seeded results carry over
-   between the three operating systems; record the outcome in the table
-   above.
-
-Until then, the statement of this document for Linux and Windows is "prepared,
-not run".
+macOS is run there for the oldest and the newest Python only: GitHub has few
+macOS machines, and in the first run four macOS jobs waited so long for one
+that they were reported as failed without having started. All six Python
+versions were run on macOS by hand (the table above).
