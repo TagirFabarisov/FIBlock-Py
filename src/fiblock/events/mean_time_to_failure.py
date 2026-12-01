@@ -11,10 +11,11 @@ from ..distributions import Exponential, Normal
 @register
 @dataclass
 class MeanTimeToFailure(FaultEvent):
-    """Activation time drawn with mean ``value``: exponential (constant failure
-    rate) by default, or normal with standard deviation ``spread`` as in the
-    original block. ``repeat=True`` draws a new time after every deactivation,
-    measured from the deactivation: the classic failure/repair cycle.
+    """Activate after a random time with mean ``value``. The time is exponential
+    (constant failure rate) by default, or normal with standard deviation
+    ``spread`` as in the original block (a negative draw counts as 0).
+    ``repeat=True`` draws a new time after every deactivation, measured from
+    the deactivation: the classic failure/repair cycle.
     """
     value: float
     spread: Optional[float] = None

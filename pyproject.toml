@@ -1,27 +1,38 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "fiblock"
-version = "0.3.0"
-description = "FIBlock: model-based fault injection for cyber-physical systems, in Python"
+dynamic = ["version"]                      # read from fiblock.__version__ (src/fiblock/__init__.py), the one place it is written
+description = "FIBlock: model-based fault injection for simulations of cyber-physical systems"
 readme = "README.md"
-license = {text = "Apache-2.0"}
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 authors = [{name = "Tagir Fabarisov"}]
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.22"]
-keywords = ["fault injection", "cyber-physical systems", "dependability", "simulation"]
+keywords = ["fault injection", "cyber-physical systems", "dependability", "safety analysis", "simulation"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering",
 ]
 
 [project.urls]
 Homepage = "https://github.com/TagirFabarisov/FIBlock-Py"
+Documentation = "https://github.com/TagirFabarisov/FIBlock-Py/tree/main/docs"
+Repository = "https://github.com/TagirFabarisov/FIBlock-Py"
+Changelog = "https://github.com/TagirFabarisov/FIBlock-Py/blob/main/CHANGELOG.md"
+Issues = "https://github.com/TagirFabarisov/FIBlock-Py/issues"
 "Original FIBlock (MATLAB/Simulink)" = "https://github.com/TagirFabarisov/FIBlock"
 
 [project.optional-dependencies]
@@ -30,6 +41,10 @@ test = ["pytest>=7"]
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.dynamic]
+version = {attr = "fiblock.__version__"}
+
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+# The tests import the installed package (python -m pip install -e ".[test]" for work on the library).
+# The source tree is deliberately not put on the import path here: a test run then also checks the installation.
 testpaths = ["tests"]

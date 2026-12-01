@@ -9,7 +9,7 @@ from ..core import FaultEvent, register
 @register
 @dataclass
 class Deterministic(FaultEvent):
-    """Activate once, at the first step whose time is >= ``time`` (default 0: immediately)."""
+    """Activate once per run, at the first step whose time is >= ``time`` (default 0: immediately)."""
     time: float = 0.0
     _fired: bool = field(default=False, init=False, repr=False, compare=False)
 

@@ -1,5 +1,10 @@
 # FIBlock architecture
 
+How the library is built. To use the library, the [user guide](USER_GUIDE.md)
+and the [reference](REFERENCE.md) are enough; this document is for those who
+want to understand or extend it, and for readers who know the original
+FIBlock for Simulink ([terminology map](#terminology-map)).
+
 FIBlock keeps the structure of the original Simulink block: a fault injector is
 the combination of a **fault type** (what the error looks like, with its fault
 value), a **fault event** (when it activates) and a **fault effect** (how long
@@ -76,7 +81,14 @@ flowchart TB
 | `fiblock.effects` | fault effects, one module each | the `FaultEffect` interface and distributions |
 | `fiblock.distributions` | sampling | nothing else |
 | `fiblock.campaign` | the wrapper: injection point names, seeding, clock, chaining, spec export | core and logger |
-| `fiblock.logger` | evidence: fault-injection records collected from the mechanism, data-error records observed by the campaign; filtering, exporting | core records only |
+| `fiblock.logger` | evidence: fault-injection records collected from the mechanism, data-error records observed by the campaign; filtering, exporting | core records and the conversion to plain data only |
+
+Everything meant for use is importable from `fiblock` itself; the packages
+above are its internal arrangement
+([public interface and internals](REFERENCE.md#public-interface-and-internals)).
+`fiblock.catalogue()` lists the fault types, events, effects and distributions
+by reading the registry in `fiblock.core.spec`, which is also what rebuilds a
+campaign from its saved description.
 
 Dependencies point downward only: the campaign uses the core, the core uses
 nothing above it. A fault type never sees an event or an effect. An event
@@ -84,11 +96,13 @@ never sees a fault type. The logger never sees injection code.
 
 ## Faults, errors, failures
 
-FIBlock follows the dependability vocabulary of Laprie and Avizienis. A
+FIBlock follows the dependability vocabulary of Avizienis, Laprie, Randell and
+Landwehr ("Basic concepts and taxonomy of dependable and secure computing",
+IEEE Transactions on Dependable and Secure Computing, 2004). A
 **fault** is what FIBlock injects: it is activated at an injection point for
 some exposure and then removed. An **error** is an incorrect value in the
 data: an active fault may or may not produce one (a packet-loss fault with
-probability 0.3 corrupts some values, a freeze corrupts none until a value
+probability 0.3 corrupts some values, a freeze corrupts none until the value
 arrives). A **failure** is the system no longer delivering its function.
 
 The injection mechanism deals with faults only: its records are fault
@@ -102,6 +116,7 @@ point, and nothing about failures; both belong to the host system.
 
 ## Life of one injector
 
+0. creation — the injector takes the fault type, event, effect and trigger objects it is given. These objects keep run-time state for one injector, so an object that another injector already uses stays with the new injector and the other one continues with a copy of its own, state included (`fiblock.core.ownership` keeps the table of which injector an object belongs to, by weak references). The same check runs when an injector is restored from a copy or a pickle and at every reset, so two injectors never work on one object.
 1. `reset` — the fault type clears its state, the fault event draws whatever it needs (e.g. a failure time), the trigger input is cleared.
 2. `step(t)` — if the error flag is up and the fault effect says *expired*, the flag goes down (a `deactivation` record). Then, if dormant and eligible, the trigger input is asked first (it overrules the event), then the fault event, once; if either says *now*, the flag goes up, the effect draws its duration, the fault type's `on_activate` runs (an `activation` record).
 3. `inject(value)` — the fault type observes the value; if the flag is up, `apply` runs and the resulting value (or `MISSING`) is returned. The campaign compares the value before and after the point and reports a data error if they differ.
@@ -109,7 +124,7 @@ point, and nothing about failures; both belong to the host system.
 
 ## Terminology map
 
-| Original FIBlock (Simulink / RLFI code) | Python |
+| Original FIBlock (the Simulink block library and its MATLAB code) | Python |
 |---|---|
 | FIBlock instance (`FaultInjector` class, `finject`) | `FaultInjector`, `step` + `inject` |
 | fault type, fault value | `FaultType` subclass, its `value` parameter |

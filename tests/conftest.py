@@ -1,7 +1,21 @@
-"""Shared helpers: build a campaign with one injector at point "x" and drive it."""
+"""Shared helpers: build a campaign with one injector at point "x" and drive it.
+
+The tests use the library as Python finds it: the installed package. Nothing
+here adds the source tree to the import path, so a test run says something
+about the installation. The first lines of the test report name the version
+and the place of the library that was tested.
+"""
+from pathlib import Path
+
+import numpy
 import pytest
 
+import fiblock
 from fiblock import Campaign, FaultInjector
+
+
+def pytest_report_header(config):
+    return [f"fiblock {fiblock.__version__} from {Path(fiblock.__file__).parent}", f"numpy {numpy.__version__}"]
 
 
 def single(fault, event, effect, point="x", seed=1, name=None, **kw):

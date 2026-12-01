@@ -11,9 +11,10 @@ from ..distributions import as_distribution
 @register
 @dataclass
 class FailureTimeDistribution(FaultEvent):
-    """Activation time ``t0 + offset + sample`` drawn at reset from ``distribution``
-    (Weibull for wear-out, Gamma, LogNormal, a two-Weibull ``Mixture``, ...).
-    ``repeat=True`` draws again after every deactivation, from the deactivation time."""
+    """Activate at a time drawn from ``distribution``. The time is
+    ``t0 + offset + sample``, drawn at reset (Weibull for wear-out, Gamma,
+    LogNormal, a two-Weibull ``Mixture``, ...). ``repeat=True`` draws again
+    after every deactivation, measured from the deactivation time."""
     distribution: Any
     repeat: bool = False
     offset: float = 0.0

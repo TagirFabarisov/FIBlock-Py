@@ -14,6 +14,8 @@ from ..core import FaultEvent, register
 @register
 @dataclass
 class FailureProbability(FaultEvent):
+    """Activate with probability ``value`` at every step, whatever the step size.
+    ``repeat=False`` lets it activate once per run."""
     value: float
     repeat: bool = True
     _fired: bool = field(default=False, init=False, repr=False, compare=False)

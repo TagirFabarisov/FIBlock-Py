@@ -12,6 +12,7 @@ from ..distributions import as_distribution
 @register
 @dataclass
 class DurationDistribution(FaultEffect):
+    """Active for a duration drawn from ``distribution`` at each activation."""
     distribution: Any
     _current: Optional[float] = field(default=None, init=False, repr=False, compare=False)
 

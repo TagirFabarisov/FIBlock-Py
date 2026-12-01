@@ -1,6 +1,6 @@
 """Stochastic injection under a seed: the same seed gives the same realisation,
-a different seed a different one. Sampled activation times, durations and noise
-are recorded in the log."""
+a different seed a different one. Sampled activation times and durations are
+recorded in the log."""
 from fiblock import (Campaign, ConstantTime, Exponential, FailureRate, FailureTimeDistribution, FaultInjector,
                      MeanTimeToRepair, Noise, PacketLoss, Weibull)
 

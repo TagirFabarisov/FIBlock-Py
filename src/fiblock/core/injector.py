@@ -21,10 +21,13 @@ from .fault_event import FaultEvent
 from .fault_type import FaultType
 from .missing import MISSING
 from .outcome import Outcome
+from .ownership import owner_of, private_copy, set_owner
 from .records import ACTIVATION, DEACTIVATION, InjectionRecord, Recorder
 from .rng import derived_rng
 from .spec import Spec, register, to_plain
 from .trigger import Trigger
+
+_OWN_OBJECTS = ("fault", "event", "effect", "trigger")     # the objects that keep state for one injector
 
 
 @register
@@ -41,6 +44,13 @@ class FaultInjector(Spec):
 
     Inside a :class:`fiblock.Campaign` the campaign calls ``step``/``inject``
     and supplies the seed, the name, the recorder and the chaining.
+
+    The fault type, event, effect and trigger objects keep state for one
+    injector. An injector uses the objects it is given; if one of them is
+    already in use by another injector (a shared ``dict(event=..., effect=...)``,
+    say), that other injector continues with a copy of its own, so two
+    injectors never disturb each other. ``injector.fault``, ``.event``,
+    ``.effect`` and ``.trigger`` are always the objects the injector really uses.
     """
 
     def __init__(self, fault: FaultType, event: FaultEvent, effect: FaultEffect, *,
@@ -61,8 +71,38 @@ class FaultInjector(Spec):
         self.dt = 0.0
         self._started = False
         self._reset_state()
+        self._take_ownership()
         if seed is not None:
             self.reset(seed=seed)
+
+    # -------------------------------------------------------------- ownership
+    def _take_ownership(self) -> None:
+        """Make sure no other injector uses this injector's fault type, event, effect or trigger object.
+
+        An object that another injector also holds stays with this injector;
+        the other one continues with a copy taken now, state included. This
+        runs when the injector is created, when it is restored from a copy or
+        a pickle, and at every reset, so it also covers an object assigned
+        later (``b.event = a.event``). It draws no random number.
+        """
+        for role in _OWN_OBJECTS:
+            obj = getattr(self, role, None)
+            if obj is None:
+                continue
+            other = owner_of(obj)
+            if other is self:
+                continue
+            if other is not None:
+                for other_role in _OWN_OBJECTS:
+                    if getattr(other, other_role, None) is obj:
+                        theirs = private_copy(obj, keep=_injectors_referred_to(obj))
+                        setattr(other, other_role, theirs)
+                        set_owner(theirs, other)
+            set_owner(obj, self)
+
+    def __setstate__(self, state) -> None:          # restored by copy.deepcopy or pickle: the copy owns its objects
+        self.__dict__.update(state)
+        self._take_ownership()
 
     # ------------------------------------------------------------------ state
     def _reset_state(self):
@@ -97,6 +137,7 @@ class FaultInjector(Spec):
             self.seed_info = {"seed": int(seed)}
         if self.rng is None:
             raise ValueError("injector has no random stream: pass seed=... or attach it to a Campaign")
+        self._take_ownership()
         self.t = float(t0)
         self.dt = 0.0
         self._started = False
@@ -219,3 +260,10 @@ class FaultInjector(Spec):
         state = "active" if self.error_flag else "dormant"
         trig = f", trigger={self.trigger!r}" if self.trigger is not None else ""
         return f"FaultInjector({self.fault!r}, {self.event!r}, {self.effect!r}{trig}) [{self.name}, {state}]"
+
+
+def _injectors_referred_to(obj) -> List[FaultInjector]:
+    """The injectors a trigger names as its sources: a copy of the trigger refers to the same injectors."""
+    by = getattr(obj, "by", None)
+    items = by if isinstance(by, (list, tuple)) else [by]
+    return [b for b in items if isinstance(b, FaultInjector)]

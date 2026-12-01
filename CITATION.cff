@@ -1,0 +1,45 @@
+cff-version: 1.2.0
+message: >-
+  If you use FIBlock in your research, please cite the paper given under
+  "preferred-citation", and name the version of this software that you used.
+title: "FIBlock for Python: model-based fault injection for simulations of cyber-physical systems"
+abstract: >-
+  A Python library for model-based fault injection into simulations of
+  cyber-physical systems. A fault is the combination of a fault type (what
+  the error looks like), a fault event (when it activates) and a fault effect
+  (how long it lasts). Injectors can be enabled individually, placed at
+  several injection points, chained through trigger inputs, seeded, and every
+  activation is recorded. Python implementation of the FIBlock block library
+  for MATLAB/Simulink.
+type: software
+authors:
+  - family-names: Fabarisov
+    given-names: Tagir
+version: "0.3.1"
+license: Apache-2.0
+repository-code: "https://github.com/TagirFabarisov/FIBlock-Py"
+url: "https://github.com/TagirFabarisov/FIBlock-Py"
+keywords:
+  - fault injection
+  - cyber-physical systems
+  - dependability
+  - simulation
+preferred-citation:
+  type: conference-paper
+  title: "Model-based Fault Injection Experiments for the Safety Analysis of Exoskeleton System"
+  authors:
+    - family-names: Fabarisov
+      given-names: T.
+    - family-names: Mamaev
+      given-names: I.
+    - family-names: Morozov
+      given-names: A.
+    - family-names: Janschek
+      given-names: K.
+  collection-title: "Proceedings of the 30th European Safety and Reliability Conference and the 15th Probabilistic Safety Assessment and Management Conference (ESREL 2020 / PSAM 15)"
+  year: 2020
+  identifiers:
+    - type: other
+      value: "arXiv:2101.01283"
+      description: "arXiv identifier of the paper"
+  url: "https://arxiv.org/abs/2101.01283"

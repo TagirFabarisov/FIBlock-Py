@@ -5,6 +5,7 @@ import json
 from typing import Dict, Optional
 
 from ..core.records import InjectionRecord, Recorder
+from ..core.spec import to_plain
 from .data_error import DATA_ERROR, DataErrorRecord
 
 
@@ -48,7 +49,11 @@ class InjectionLog(list, Recorder):
         return c
 
     def to_dicts(self):
+        """The records as dictionaries; the values of a data-error record are kept as they were observed."""
         return [r.to_dict() for r in self]
 
     def to_json(self, **kw) -> str:
+        """The records as JSON text. Values that JSON cannot hold are written as plain data: a
+        NumPy array as a list, ``MISSING`` as ``{"kind": "MISSING"}``, any other object by its ``repr``."""
+        kw.setdefault("default", to_plain)
         return json.dumps(self.to_dicts(), **kw)

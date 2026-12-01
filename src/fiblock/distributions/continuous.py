@@ -10,6 +10,7 @@ from .base import Distribution
 @register
 @dataclass
 class Constant(Distribution):
+    """Always ``value`` (what a bare number stands for)."""
     value: float
 
     def sample(self, rng):
@@ -19,6 +20,7 @@ class Constant(Distribution):
 @register
 @dataclass
 class Uniform(Distribution):
+    """Uniform between ``low`` and ``high``."""
     low: float
     high: float
 
@@ -29,6 +31,7 @@ class Uniform(Distribution):
 @register
 @dataclass
 class Normal(Distribution):
+    """Normal with ``mean`` and standard deviation ``std``."""
     mean: float = 0.0
     std: float = 1.0
 
@@ -39,7 +42,7 @@ class Normal(Distribution):
 @register
 @dataclass
 class LogNormal(Distribution):
-    """Parameters of the underlying normal (mean and std of log x)."""
+    """Log-normal; ``mean`` and ``sigma`` are those of the underlying normal (of log x)."""
     mean: float = 0.0
     sigma: float = 1.0
 
@@ -60,7 +63,7 @@ class Exponential(Distribution):
 @register
 @dataclass
 class Weibull(Distribution):
-    """Weibull with ``shape`` k and ``scale`` λ: shape < 1 infant mortality,
+    """Weibull with ``shape`` and ``scale``: shape < 1 infant mortality,
     shape = 1 constant hazard, shape > 1 wear-out."""
     shape: float
     scale: float = 1.0
@@ -72,6 +75,7 @@ class Weibull(Distribution):
 @register
 @dataclass
 class Gamma(Distribution):
+    """Gamma with ``shape`` and ``scale`` (mean = shape * scale)."""
     shape: float
     scale: float = 1.0
 

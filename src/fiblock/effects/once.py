@@ -9,7 +9,7 @@ from ..core import FaultEffect, register
 @register
 @dataclass
 class Once(FaultEffect):
-    """Deactivated at the first step after the activation step."""
+    """Active for a single step: deactivated at the first step after the activation step."""
 
     def expired(self, ctx):
         return ctx.t > ctx.injector.t_activated

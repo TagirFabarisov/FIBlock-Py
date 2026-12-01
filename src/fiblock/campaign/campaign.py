@@ -83,15 +83,24 @@ class Campaign:
         return injector
 
     def get(self, ref: InjectorRef) -> FaultInjector:
-        return ref if isinstance(ref, FaultInjector) else self._by_name[ref]
+        """The injector with this name (an injector object is returned as it is)."""
+        if isinstance(ref, FaultInjector):
+            return ref
+        try:
+            return self._by_name[ref]
+        except KeyError:
+            raise KeyError(f"no injector named {ref!r} in this campaign; names: {sorted(self._by_name)}") from None
 
     def points(self) -> List[str]:
+        """The names of the injection points that have at least one injector."""
         return list(self._points)
 
     def at(self, point: str) -> List[FaultInjector]:
+        """The injectors attached to ``point``, in the order in which they act."""
         return list(self._points.get(point, []))
 
     def active(self, point: Optional[str] = None) -> List[FaultInjector]:
+        """The injectors whose fault is active now (at ``point``, or anywhere)."""
         return [i for i in self.injectors if i.error_flag and (point is None or i.point == point)]
 
     @property

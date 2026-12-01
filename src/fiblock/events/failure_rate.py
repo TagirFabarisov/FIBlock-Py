@@ -26,9 +26,12 @@ class TabulatedRate(Spec):
 @register
 @dataclass
 class FailureRate(FaultEvent):
-    """Over a step of length ``dt`` the fault activates with probability
-    ``1 - exp(-rate * dt)``, so the result does not depend on the step size.
-    ``value`` is a number, a :class:`TabulatedRate`, or a callable ``t -> rate``."""
+    """Activate with a hazard rate ``value`` per unit of time. Over a step of
+    length ``dt`` the fault activates with probability ``1 - exp(-rate * dt)``,
+    so the result does not depend on the step size (and nothing can happen at
+    the first step of a run, where ``dt`` is 0). ``value`` is a number, a
+    :class:`TabulatedRate`, or a callable ``t -> rate``. ``repeat=False`` lets
+    it activate once per run."""
     value: Any
     repeat: bool = True
     _fired: bool = field(default=False, init=False, repr=False, compare=False)

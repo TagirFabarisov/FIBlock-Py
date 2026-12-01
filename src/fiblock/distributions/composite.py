@@ -13,8 +13,8 @@ from .base import Distribution
 @register
 @dataclass
 class Mixture(Distribution):
-    """Pick a component with probability ``weights`` and sample from it
-    (for example the two-Weibull mixture of the original FIBlock)."""
+    """Pick one of ``components`` with probability ``weights`` and sample from it.
+    For example the two-Weibull mixture of the original FIBlock."""
     components: Sequence[Distribution]
     weights: Sequence[float] = None  # type: ignore[assignment]
 

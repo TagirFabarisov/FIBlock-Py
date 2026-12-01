@@ -9,6 +9,9 @@ from ..core import FaultEffect, register
 @register
 @dataclass
 class ConstantTime(FaultEffect):
+    """Active for ``value`` time units. The duration counts from the step of
+    activation: the fault ends at the first step whose time is >= activation
+    time + ``value``."""
     value: float
 
     def start(self, ctx):

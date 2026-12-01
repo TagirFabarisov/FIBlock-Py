@@ -21,7 +21,7 @@ class InjectionRecord:
     point: Optional[str] = None                     # injection point the injector is attached to
     parameters: Dict[str, Any] = field(default_factory=dict)   # configured fault parameters
     sampled: Dict[str, Any] = field(default_factory=dict)      # values drawn at run time
-    source: Optional[str] = None                    # cause: event class, "chained:<injector>", "manual", "expired", ...
+    source: Optional[str] = None                    # cause: event class name, "trigger:<injector>", "manual" or "expired"
     seed: Optional[Dict[str, int]] = None           # seed provenance
 
     def to_dict(self) -> Dict[str, Any]:

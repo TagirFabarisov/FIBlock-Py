@@ -1,0 +1,8 @@
+# What the source distribution contains besides the package itself: everything
+# needed to read about the library and to check it from the archive alone.
+include LICENSE NOTICE README.md CHANGELOG.md CITATION.cff
+recursive-include docs *.md
+recursive-include examples *.py *.md
+recursive-include tests *.py
+recursive-include scripts *.py
+global-exclude __pycache__ *.py[cod]

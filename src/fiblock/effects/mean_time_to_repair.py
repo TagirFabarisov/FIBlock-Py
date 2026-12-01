@@ -11,8 +11,9 @@ from ..distributions import Exponential, Normal
 @register
 @dataclass
 class MeanTimeToRepair(FaultEffect):
-    """Duration drawn at each activation with mean ``value``: exponential by
-    default, or normal with standard deviation ``spread`` as in the original block."""
+    """Active for a random duration with mean ``value``, drawn at each activation.
+    The duration is exponential by default, or normal with standard deviation
+    ``spread`` as in the original block (a negative draw counts as 0)."""
     value: float
     spread: Optional[float] = None
     _current: Optional[float] = field(default=None, init=False, repr=False, compare=False)
